@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Улучшенная Википедия</title>
+    <style>
+        /* Базовые стили Википедии */
+        :root {
+            --wikipedia-blue: #3366cc;
+            --wikipedia-light-blue: #eaf3ff;
+            --wikipedia-gray: #f8f9fa;
+            --wikipedia-border: #a2a9b1;
+            --wikipedia-text: #202122;
+            --accent-color: #36c;
+            --hover-color: #447ff5;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: sans-serif;
+        }
+        
+        body {
+            background-color: var(--wikipedia-gray);
+            color: var(--wikipedia-text);
+            line-height: 1.6;
+        }
+        
+        /* Заголовок и навигация */
+        .header {
+            background-color: white;
+            border-bottom: 1px solid var(--wikipedia-border);
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--wikipedia-blue);
+            text-decoration: none;
+        }
+        
+        .search-container {
+            flex-grow: 1;
+            max-width: 600px;
+            margin: 0 2rem;
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--wikipedia-border);
+            border-radius: 2px;
+            font-size: 1rem;
+        }
+        
+        .search-button {
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 100%;
+            padding: 0 1rem;
+            background: var(--wikipedia-blue);
+            color: white;
+            border: none;
+            border-radius: 0 2px 2px 0;
+            cursor: pointer;
+        }
+        
+        .user-menu {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .user-menu a {
+            color: var(--wikipedia-blue);
+            text-decoration: none;
+        }
+        
+        /* Основной контент */
+        .container {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        
+        .sidebar {
+            width: 200px;
+            flex-shrink: 0;
+            margin-right: 1rem;
+        }
+        
+        .sidebar-nav {
+            background: white;
+            border: 1px solid var(--wikipedia-border);
+            border-radius: 2px;
+            padding: 0.5rem 0;
+        }
+        
+        .sidebar-nav h3 {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            color: #54595d;
+            border-bottom: 1px solid var(--wikipedia-border);
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-nav ul {
+            list-style: none;
+        }
+        
+        .sidebar-nav li {
+            padding: 0.25rem 1rem;
+        }
+        
+        .sidebar-nav a {
+            color: var(--wikipedia-blue);
+            text-decoration: none;
+            font-size: 0.875rem;
+            display: block;
+        }
+        
+        .sidebar-nav a:hover {
+            background-color: var(--wikipedia-light-blue);
+        }
+        
+        .main-content {
+            flex-grow: 1;
+            background: white;
+            border: 1px solid var(--wikipedia-border);
+            border-radius: 2px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .article-header {
+            border-bottom: 1px solid var(--wikipedia-border);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .article-title {
+            font-size: 1.75rem;
+            font-weight: normal;
+            margin-bottom: 0.5rem;
+        }
+        
+        .article-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--wikipedia-border);
+            background: white;
+            border-radius: 2px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .btn-primary {
+            background: var(--wikipedia-blue);
+            color: white;
+            border-color: var(--wikipedia-blue);
+        }
+        
+        .content {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .article-body {
+            flex-grow: 1;
+        }
+        
+        .article-body p {
+            margin-bottom: 1rem;
+        }
+        
+        .infobox {
+            width: 300px;
+            flex-shrink: 0;
+            border: 1px solid var(--wikipedia-border);
+            background: var(--wikipedia-gray);
+            border-radius: 2px;
+            padding: 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .infobox-title {
+            font-size: 1.125rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        
+        .infobox-image {
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        
+        .infobox-row {
+            display: flex;
+            border-bottom: 1px solid var(--wikipedia-border);
+            padding: 0.5rem 0;
+        }
+        
+        .infobox-label {
+            font-weight: bold;
+            width: 40%;
+        }
+        
+        .infobox-value {
+            width: 60%;
+        }
+        
+        /* Новые улучшения */
+        
+        /* Темная тема */
+        .theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            margin-left: 1rem;
+        }
+        
+        body.dark-theme {
+            --wikipedia-gray: #1e1e1e;
+            --wikipedia-text: #e0e0e0;
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+        
+        body.dark-theme .header,
+        body.dark-theme .sidebar-nav,
+        body.dark-theme .main-content,
+        body.dark-theme .infobox {
+            background-color: #1e1e1e;
+            border-color: #444;
+        }
+        
+        body.dark-theme .search-input {
+            background-color: #2d2d2d;
+            border-color: #444;
+            color: #e0e0e0;
+        }
+        
+        /* Улучшенная навигация */
+        .breadcrumb {
+            display: flex;
+            list-style: none;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .breadcrumb li:not(:last-child)::after {
+            content: ">";
+            margin: 0 0.5rem;
+            color: var(--wikipedia-border);
+        }
+        
+        .breadcrumb a {
+            color: var(--wikipedia-blue);
+            text-decoration: none;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+            
+            .content {
+                flex-direction: column;
+            }
+            
+            .infobox {
+                width: 100%;
+                order: -1;
+                margin-bottom: 1rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-wrap: wrap;
+            }
+            
+            .search-container {
+                order: 3;
+                margin: 1rem 0 0;
+                max-width: 100%;
+            }
+            
+            .article-actions {
+                flex-wrap: wrap;
+            }
+        }
+        
+        /* Анимации и интерактивность */
+        .btn, .sidebar-nav a, .user-menu a {
+            transition: all 0.2s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-nav a:hover, .user-menu a:hover {
+            color: var(--hover-color);
+        }
+        
+        /* Улучшенный поиск */
+        .search-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--wikipedia-border);
+            border-top: none;
+            border-radius: 0 0 2px 2px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 10;
+        }
+        
+        .search-suggestions.active {
+            display: block;
+        }
+        
+        .suggestion-item {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+        }
+        
+        .suggestion-item:hover {
+            background-color: var(--wikipedia-light-blue);
+        }
+        
+        /* Прогресс чтения */
+        .reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background-color: var(--accent-color);
+            z-index: 1000;
+            transition: width 0.2s ease;
+        }
+        
+        /* Быстрый доступ */
+        .quick-access {
+            position: fixed;
+            right: 2rem;
+            bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            z-index: 90;
+        }
+        
+        .quick-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--wikipedia-blue);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .quick-btn:hover {
+            transform: scale(1.1);
+            background: var(--hover-color);
+        }
+        
+        /* Улучшенная типографика */
+        .article-body h2 {
+            border-bottom: 1px solid var(--wikipedia-border);
+            padding-bottom: 0.5rem;
+            margin: 1.5rem 0 1rem;
+        }
+        
+        .article-body h3 {
+            margin: 1.25rem 0 0.75rem;
+        }
+        
+        .article-body blockquote {
+            border-left: 4px solid var(--wikipedia-border);
+            padding-left: 1rem;
+            margin: 1rem 0;
+            font-style: italic;
+        }
+        
+        .article-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        
+        .article-body th, .article-body td {
+            border: 1px solid var(--wikipedia-border);
+            padding: 0.5rem;
+        }
+        
+        .article-body th {
+            background-color: var(--wikipedia-gray);
+        }
+        
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 1rem;
+            background: white;
+            border: 1px solid var(--wikipedia-border);
+            border-radius: 2px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Прогресс чтения -->
+    <div class="reading-progress" id="readingProgress"></div>
+    
+    <!-- Уведомление -->
+    <div class="notification" id="notification">
+        Тема изменена!
+    </div>
+    
+    <!-- Заголовок и навигация -->
+    <header class="header">
+        <div class="logo-container">
+            <a href="#" class="logo">Wikipedia</a>
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" class="search-input" placeholder="Поиск в Википедии" id="searchInput">
+            <button class="search-button">Поиск</button>
+            <div class="search-suggestions" id="searchSuggestions">
+                <div class="suggestion-item">Программирование</div>
+                <div class="suggestion-item">История программирования</div>
+                <div class="suggestion-item">Языки программирования</div>
+            </div>
+        </div>
+        
+        <div class="user-menu">
+            <a href="#">Создать учетную запись</a>
+            <a href="#">Войти</a>
+        </div>
+    </header>
+    
+    <!-- Основной контент -->
+    <div class="container">
+        <!-- Боковая панель -->
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <h3>Навигация</h3>
+                <ul>
+                    <li><a href="#">Заглавная страница</a></li>
+                    <li><a href="#">Содержание</a></li>
+                    <li><a href="#">Избранные статьи</a></li>
+                    <li><a href="#">Случайная статья</a></li>
+                    <li><a href="#">Текущие события</a></li>
+                </ul>
+                
+                <h3>Участие</h3>
+                <ul>
+                    <li><a href="#">Сообщить об ошибке</a></li>
+                    <li><a href="#">Как править статьи</a></li>
+                    <li><a href="#">Сообщество</a></li>
+                    <li><a href="#">Форум</a></li>
+                    <li><a href="#">Свежие правки</a></li>
+                </ul>
+                
+                <h3>Инструменты</h3>
+                <ul>
+                    <li><a href="#">Ссылки сюда</a></li>
+                    <li><a href="#">Связанные правки</a></li>
+                    <li><a href="#">Служебные страницы</a></li>
+                    <li><a href="#">Постоянная ссылка</a></li>
+                    <li><a href="#">Сведения о странице</a></li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <!-- Основной контент -->
+        <main class="main-content">
+            <!-- Хлебные крошки -->
+            <ul class="breadcrumb">
+                <li><a href="#">Главная</a></li>
+                <li><a href="#">Наука</a></li>
+                <li><a href="#">Информатика</a></li>
+                <li>Программирование</li>
+            </ul>
+            
+            <!-- Заголовок статьи -->
+            <header class="article-header">
+                <h1 class="article-title">Программирование</h1>
+                <div class="article-actions">
+                    <button class="btn btn-primary">
+                        <span>✎</span> Править
+                    </button>
+                    <button class="btn">
+                        <span>📖</span> Читать
+                    </button>
+                    <button class="btn">
+                        <span>📚</span> История
+                    </button>
+                    <button class="btn" id="fontSizeIncrease">
+                        <span>A+</span> Увеличить шрифт
+                    </button>
+                    <button class="btn" id="fontSizeDecrease">
+                        <span>A-</span> Уменьшить шрифт
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Содержание статьи -->
+            <div class="content">
+                <!-- Тело статьи -->
+                <div class="article-body">
+                    <p><strong>Программи́рование</strong> — процесс создания компьютерных программ с помощью языков программирования.</p>
+                    
+                    <p>Программирование сочетает в себе элементы искусства, науки, математики и инженерии. В узком смысле слова, программирование рассматривается как кодирование — написание исходного кода на определённом языке программирования.</p>
+                    
+                    <h2>История</h2>
+                    <p>История программирования начинается задолго до появления первых компьютеров. Ещё в начале XIX века Жозеф Мари Жаккар создал ткацкий станок, управляемый с помощью перфокарт — это можно считать одним из первых примеров программируемого устройства.</p>
+                    
+                    <p>Первым программистом в истории считается Ада Лавлейс, которая в середине XIX века написала первую в мире программу для аналитической машины Чарльза Бэббиджа.</p>
+                    
+                    <h2>Языки программирования</h2>
+                    <p>Существует множество языков программирования, каждый из которых имеет свои особенности и области применения. Некоторые из наиболее популярных языков включают:</p>
+                    
+                    <ul>
+                        <li>Python — язык общего назначения с простым синтаксисом</li>
+                        <li>JavaScript — язык для веб-разработки</li>
+                        <li>Java — кроссплатформенный язык для корпоративных приложений</li>
+                        <li>C++ — язык для системного программирования и высокопроизводительных приложений</li>
+                        <li>Swift — язык для разработки под iOS и macOS</li>
+                    </ul>
+                    
+                    <h2>Парадигмы программирования</h2>
+                    <p>В программировании выделяют несколько основных парадигм:</p>
+                    
+                    <table>
+                        <tr>
+                            <th>Парадигма</th>
+                            <th>Описание</th>
+                            <th>Примеры языков</th>
+                        </tr>
+                        <tr>
+                            <td>Императивное</td>
+                            <td>Программа как последовательность команд</td>
+                            <td>C, Pascal, BASIC</td>
+                        </tr>
+                        <tr>
+                            <td>Объектно-ориентированное</td>
+                            <td>Программа как совокупность взаимодействующих объектов</td>
+                            <td>Java, C++, Python</td>
+                        </tr>
+                        <tr>
+                            <td>Функциональное</td>
+                            <td>Программа как вычисление математических функций</td>
+                            <td>Haskell, Lisp, Scala</td>
+                        </tr>
+                        <tr>
+                            <td>Логическое</td>
+                            <td>Программа как набор логических утверждений</td>
+                            <td>Prolog, Mercury</td>
+                        </tr>
+                    </table>
+                    
+                    <h2>Процесс разработки</h2>
+                    <p>Современная разработка программного обеспечения обычно включает следующие этапы:</p>
+                    
+                    <ol>
+                        <li>Анализ требований</li>
+                        <li>Проектирование архитектуры</li>
+                        <li>Реализация (написание кода)</li>
+                        <li>Тестирование</li>
+                        <li>Внедрение и сопровождение</li>
+                    </ol>
+                    
+                    <blockquote>
+                        "Программы должны быть написаны так, чтобы их могли читать люди, и лишь случайно — чтобы их могли выполнять машины."
+                        <footer>— Абельсон и Сассман, "Структура и интерпретация компьютерных программ"</footer>
+                    </blockquote>
+                    
+                    <h2>Современные тенденции</h2>
+                    <p>Среди современных тенденций в программировании можно выделить:</p>
+                    
+                    <ul>
+                        <li>Искусственный интеллект и машинное обучение</li>
+                        <li>Облачные вычисления и микросервисная архитектура</li>
+                        <li>Разработка для мобильных устройств</li>
+                        <li>DevOps и непрерывная интеграция/доставка</li>
+                        <li>Low-code и no-code платформы</li>
+                    </ul>
+                </div>
+                
+                <!-- Информационный блок -->
+                <aside class="infobox">
+                    <div class="infobox-title">Программирование</div>
+                    <img src="1234.jfif" alt="Категории программного обеспечения" class="infobox-image">
+                    
+                    <div class="infobox-row">
+                        <div class="infobox-label">Парадигмы</div>
+                        <div class="infobox-value">Императивное, функциональное, объектно-ориентированное, логическое</div>
+                    </div>
+                    
+                    <div class="infobox-row">
+                        <div class="infobox-label">Первый появившийся</div>
+                        <div class="infobox-value">1843 (Аналитическая машина)</div>
+                    </div>
+                    
+                    <div class="infobox-row">
+                        <div class="infobox-label">Основные реализации</div>
+                        <div class="infobox-value">Компиляторы, интерпретаторы</div>
+                    </div>
+                    
+                    <div class="infobox-row">
+                        <div class="infobox-label">Диалекты</div>
+                        <div class="infobox-value">Множество, в зависимости от языка</div>
+                    </div>
+                    
+                    <div class="infobox-row">
+                        <div class="infobox-label">Повлиял на</div>
+                        <div class="infobox-value">Информатику, технологии, общество</div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Быстрый доступ -->
+    <div class="quick-access">
+        <div class="quick-btn" id="scrollToTop">↑</div>
+        <div class="quick-btn" id="toggleTheme">🌙</div>
+        <div class="quick-btn" id="shareArticle">↗</div>
+    </div>
+    
+    <script>
+        // Переключение темы
+        const themeToggle = document.getElementById('themeToggle');
+        const toggleThemeBtn = document.getElementById('toggleTheme');
+        const notification = document.getElementById('notification');
+        
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            themeToggle.textContent = isDark ? '☀️' : '🌙';
+            toggleThemeBtn.textContent = isDark ? '☀️' : '🌙';
+            
+            // Показать уведомление
+            notification.textContent = isDark ? 'Тёмная тема включена!' : 'Светлая тема включена!';
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+        
+        themeToggle.addEventListener('click', toggleTheme);
+        toggleThemeBtn.addEventListener('click', toggleTheme);
+        
+        // Прогресс чтения
+        const readingProgress = document.getElementById('readingProgress');
+        
+        window.addEventListener('scroll', () => {
+            const windowHeight = window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight - windowHeight;
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const progress = (scrollTop / documentHeight) * 100;
+            readingProgress.style.width = `${progress}%`;
+        });
+        
+        // Прокрутка к началу
+        document.getElementById('scrollToTop').addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // Поделиться статьей
+        document.getElementById('shareArticle').addEventListener('click', () => {
+            if (navigator.share) {
+                navigator.share({
+                    title: document.title,
+                    url: window.location.href
+                });
+            } else {
+                notification.textContent = 'Ссылка скопирована в буфер обмена!';
+                notification.classList.add('show');
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 2000);
+            }
+        });
+        
+        // Изменение размера шрифта
+        let fontSize = 100;
+        
+        document.getElementById('fontSizeIncrease').addEventListener('click', () => {
+            fontSize += 10;
+            document.body.style.fontSize = `${fontSize}%`;
+        });
+        
+        document.getElementById('fontSizeDecrease').addEventListener('click', () => {
+            fontSize -= 10;
+            document.body.style.fontSize = `${fontSize}%`;
+        });
+        
+        // Подсказки поиска
+        const searchInput = document.getElementById('searchInput');
+        const searchSuggestions = document.getElementById('searchSuggestions');
+        
+        searchInput.addEventListener('focus', () => {
+            searchSuggestions.classList.add('active');
+        });
+        
+        searchInput.addEventListener('blur', () => {
+            setTimeout(() => {
+                searchSuggestions.classList.remove('active');
+            }, 200);
+        });
+        
+        // Добавление элементов подсказок поиска
+        const suggestionItems = document.querySelectorAll('.suggestion-item');
+        suggestionItems.forEach(item => {
+            item.addEventListener('click', () => {
+                searchInput.value = item.textContent;
+                searchSuggestions.classList.remove('active');
+            });
+        });
+    </script>
+</body>
+</html>
